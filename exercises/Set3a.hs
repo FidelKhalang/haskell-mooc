@@ -148,10 +148,12 @@ powers k max = takeWhile (max >=) [k^x | x <- [0..]]
 --     ==> Avvt
 
 while :: (a->Bool) -> (a->a) -> a -> a
-while check update value = case check (update value) of
-    False -> update value
-    True -> let result = update value 
-            in while check update result
+while check update value = case check value of 
+    False -> value
+    True -> case check (update value) of
+            False -> update value
+            True -> let result = update value 
+                    in while check update result
 
 ------------------------------------------------------------------------------
 -- Ex 8: another version of a while loop. This time, the check
@@ -211,8 +213,8 @@ joinToLength = todo
 --   [] +|+ [True]        ==> [True]
 --   [] +|+ []            ==> []
 (+|+) :: [a] -> [a] -> [a]
-(+|+) [] x = x
-(+|+) x [] = x
+(+|+) [] (x:_) = [x]
+(+|+) (x:_) [] = [x]
 (+|+) (x:_) (y:_) = [x,y]
 
 ------------------------------------------------------------------------------
@@ -268,10 +270,12 @@ multiCompose (f:fs) x = f (multiCompose fs x)
 --   multiApp id [head, (!!2), last] "axbxc" ==> ['a','b','c'] i.e. "abc"
 --   multiApp sum [head, (!!2), last] [1,9,2,9,3] ==> 6
 
---multiApp :: (a -> a) -> [a -> a] -> a -> a
-multiApp :: (b -> c) -> [a -> b] -> a -> c
-multiApp func [] _ = []
-multiApp func (g:gs) val = multiApp func gs (g val)
+comp :: [a -> b] -> a -> [b]
+comp [] _ = []
+comp (g:gs) val = g val : comp gs val 
+
+multiApp :: ([b] -> c) -> [a -> b] -> a -> c
+multiApp func lst val = func (comp lst val)
 
 ------------------------------------------------------------------------------
 -- Ex 14: in this exercise you get to implement an interpreter for a
@@ -307,3 +311,7 @@ multiApp func (g:gs) val = multiApp func gs (g val)
 
 interpreter :: [String] -> [String]
 interpreter commands = todo
+
+
+
+
