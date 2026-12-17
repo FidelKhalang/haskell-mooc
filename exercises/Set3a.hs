@@ -312,5 +312,20 @@ interpreter :: [String] -> [String]
 interpreter commands = todo
 
 
-
+interpreters :: [String] -> [String]
+interpreters []       = []
+interpreters commands = case elem "printX" $ takeWhile (/= "printY") commands of
+                            False -> let countUp   = length $ filter (== "up") $ takeWhile (/= "printY") commands
+                                         countDown = length $ filter (== "down") $ takeWhile (/= "printY") commands 
+                                         resultY   = countUp - countDown
+                                      in case elem "printY" (drop 1 $ dropWhile (/= "printY") commands) of
+                                            False -> show resultY : interpreters (drop 1 $ dropWhile (/= "printY") commands)
+                                            True -> let countUp = length $ filter (== "up") $ takeWhile (/= "printY") (drop 1 $ dropWhile (/= "printY") commands)
+                                                        countDown = length $ filter (== "down") $ takeWhile (/= "printY") (drop 1 $ dropWhile (/= "printY") commands)
+                                                        resultY2 = resultY - countUp - countDown 
+                                                      in show resultY : show resultY2 : interpreters (drop 1 $ dropWhile (/= "printY") (drop 1 $ dropWhile (/= "printY") commands))
+                            True -> let countLeft = length $ filter (== "left") $ takeWhile (/= "printX") commands
+                                        countRight = length $ filter (== "right") $ takeWhile (/= "printX") commands
+                                        resultX =   countRight - countLeft
+                                      in show resultX : interpreters (drop 1 $ dropWhile (/= "printX") commands)
 
