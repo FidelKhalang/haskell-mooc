@@ -308,24 +308,31 @@ multiApp func lst val = func (comp lst val)
 -- using (:). If you build the list in an argument to a helper
 -- function, the surprise won't work. See section 3.8 in the material.
 
+--interpreter :: [String] -> [String]
+--interpreter commands = todo
+
+
 interpreter :: [String] -> [String]
-interpreter commands = todo
-
-
-interpreters :: [String] -> [String]
-interpreters []       = []
-interpreters commands = case elem "printX" $ takeWhile (/= "printY") commands of
+interpreter []       = []
+interpreter commands = case elem "printX" $ takeWhile (/= "printY") commands of
                             False -> let countUp   = length $ filter (== "up") $ takeWhile (/= "printY") commands
                                          countDown = length $ filter (== "down") $ takeWhile (/= "printY") commands 
                                          resultY   = countUp - countDown
+                                         countLeft = length $ filter (== "left") $ takeWhile (/= "printY") commands
+                                         countRight = length $ filter (== "right") $ takeWhile (/= "printY") commands
+                                         resultX1 = countRight - countLeft
                                       in case elem "printY" (drop 1 $ dropWhile (/= "printY") commands) of
-                                            False -> show resultY : interpreters (drop 1 $ dropWhile (/= "printY") commands)
+                                            False ->  let countLeft = length $ filter (== "left") $ (drop 1 $ dropWhile (/= "printY") commands)
+                                                          countRight = length $ filter (== "right") $ (drop 1 $ dropWhile (/= "printY") commands)
+                                                          resultX2 = countRight - countLeft
+                                                        in show resultY : show (resultX1 - resultX2) : interpreter (drop 1 $ dropWhile (/= "printX") commands)
+
                                             True -> let countUp = length $ filter (== "up") $ takeWhile (/= "printY") (drop 1 $ dropWhile (/= "printY") commands)
                                                         countDown = length $ filter (== "down") $ takeWhile (/= "printY") (drop 1 $ dropWhile (/= "printY") commands)
-                                                        resultY2 = resultY - countUp - countDown 
-                                                      in show resultY : show resultY2 : interpreters (drop 1 $ dropWhile (/= "printY") (drop 1 $ dropWhile (/= "printY") commands))
+                                                        resultY2 = resultY - (countUp - countDown)
+                                                      in show resultY : show resultY2 : interpreter (drop 1 $ dropWhile (/= "printY") (drop 1 $ dropWhile (/= "printY") commands))
                             True -> let countLeft = length $ filter (== "left") $ takeWhile (/= "printX") commands
                                         countRight = length $ filter (== "right") $ takeWhile (/= "printX") commands
                                         resultX =   countRight - countLeft
-                                      in show resultX : interpreters (drop 1 $ dropWhile (/= "printX") commands)
+                                      in show resultX : interpreter (drop 1 $ dropWhile (/= "printX") commands)
 
