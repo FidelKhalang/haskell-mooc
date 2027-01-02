@@ -310,7 +310,7 @@ multiApp func lst val = func (comp lst val)
 
 --interpreter :: [String] -> [String]
 --interpreter commands = todo
-
+{--
 
 interpreter :: [String] -> [String]
 interpreter []       = []
@@ -334,5 +334,11 @@ interpreter commands = case elem "printX" $ takeWhile (/= "printY") commands of
                             True -> let countLeft = length $ filter (== "left") $ takeWhile (/= "printX") commands
                                         countRight = length $ filter (== "right") $ takeWhile (/= "printX") commands
                                         resultX =   countRight - countLeft
-                                      in show resultX : interpreter (drop 1 $ dropWhile (/= "printX") commands)
+                                      in show resultX : interpreters (drop 1 $ dropWhile (/= "printX") commands)
+
+-}
+
+interpreters :: [String] -> [String]
+interpreters commands = let x 
+
 
